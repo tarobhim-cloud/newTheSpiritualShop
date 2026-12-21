@@ -1,0 +1,1 @@
+<nav class="tabs" aria-label="Status"><a class="chip<?= get('status') === '' ? ' on' : '' ?>" href="?">All</a><?php foreach ($statuses as $s): if (!empty($counts[$s]) || get('status') === $s): ?><a class="chip<?= get('status') === $s ? ' on' : '' ?>" href="?status=<?= $s ?>"><?= e(label($s)) ?> (<?= $counts[$s] ?? 0 ?>)</a><?php endif; endforeach ?></nav>

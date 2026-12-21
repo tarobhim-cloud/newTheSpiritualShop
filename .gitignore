@@ -1,0 +1,13 @@
+# Created on the server by the installer: holds database password and encryption key
+website/config/config.php
+website/storage/installed.lock
+
+# Private or generated while the site runs
+website/storage/logs/*
+!website/storage/logs/index.html
+website/storage/cache/*
+!website/storage/cache/index.html
+website/storage/documents/*
+!website/storage/documents/index.html
+*.log
+.env

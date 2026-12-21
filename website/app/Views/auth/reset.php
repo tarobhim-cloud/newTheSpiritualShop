@@ -1,0 +1,1 @@
+<div class="container"><div class="auth box"><h1>Choose a password</h1><p class="muted">For <?= e($r['name']) ?></p><form method="post" action="<?= url('reset-password/' . $token) ?>"><?= csrf() ?><?= partial('parts/new-password', ['label' => 'New password']) ?><button class="btn btn-primary mt-3">Save password</button></form></div></div>

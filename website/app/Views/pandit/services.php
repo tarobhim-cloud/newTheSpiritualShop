@@ -1,0 +1,1 @@
+<div class="ttl"><h1>My services and charges</h1></div><form class="card-x" method="post"><?= csrf() ?><p>Enter your charge for each pooja you offer. Customers pay this amount when they book you. Leave a pooja empty if you do not offer it.</p><?= partial('parts/pandit-services', ['services' => $services]) ?><button class="btn btn-primary mt-3">Save charges</button></form>

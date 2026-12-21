@@ -1,0 +1,4 @@
+<form method="post" action="<?= url('account/reviews') ?>"><?= csrf() ?><input type="hidden" name="<?= e($hidden[0]) ?>" value="<?= e($hidden[1]) ?>">
+  <div class="star-in" role="radiogroup" aria-label="Rating"><?php for ($i = 5; $i >= 1; $i--): ?><input type="radio" id="st<?= $i . $hidden[1] ?>" name="rating" value="<?= $i ?>" required><label for="st<?= $i . $hidden[1] ?>" title="<?= $i ?> stars">&#9733;<span class="visually-hidden"><?= $i ?> stars</span></label><?php endfor ?></div>
+  <div class="mb-2"><label class="form-label" for="rt">Title</label><input class="form-control" id="rt" name="title" maxlength="120"></div>
+  <div class="mb-3"><label class="form-label" for="rc">Your experience</label><textarea class="form-control" id="rc" name="comment" rows="3" maxlength="1500"></textarea></div><button class="btn btn-primary">Send review</button></form>
