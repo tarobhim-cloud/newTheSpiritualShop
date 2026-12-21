@@ -35,6 +35,30 @@ Write down the **full** names, including the prefix (for example `u123456_shop`)
 
 ## 4. Upload the files
 
+There are two ways. Choose one.
+
+### A. From GitHub, with automatic updates (Hostinger)
+
+Every push to the `main` branch then goes live by itself.
+
+1. hPanel → Websites → Add Website → **Custom PHP/HTML website**. Do not choose Node.js.
+2. Open the website → Manage → Advanced → **Git** → Connect with GitHub, and allow the repository `newTheSpiritualShop`.
+3. Fill in:
+
+| Field | Value |
+|---|---|
+| Branch | `main` |
+| Source directory | `website` |
+| Root directory | `public_html` |
+
+4. Press Deploy, and check that **Auto-deployment** is on.
+
+**Each deployment deletes files in `public_html` that are not in GitHub.** Move an older website out first. Your settings, uploads and private files are safe because the installer keeps them in `public_html-data`, beside `public_html`. Step 2 of the installer shows this folder. If it warns "Do not connect this website to GitHub updates", turn Auto-deployment off and use way B.
+
+Never edit files directly in `public_html`: the next update replaces them.
+
+### B. With the zip file (Hostinger or cPanel)
+
 1. Open File Manager and go to `public_html`. If it holds an older website, take a backup first and move those files out.
 2. Upload `the-spiritual-shop-website.zip`.
 3. Right-click it → Extract, into `public_html` itself.
@@ -44,7 +68,7 @@ Write down the **full** names, including the prefix (for example `u123456_shop`)
 
 ### File permissions
 
-Folders `755`, files `644`. These folders must be writable by PHP, and `755` is normally enough: `config`, `storage`, `uploads`. Never use `777`.
+Folders `755`, files `644`. The folder `public_html-data` must be writable by PHP, and `755` is normally enough. If the installer could not create it, the folders `config`, `storage` and `uploads` inside `public_html` are used instead. Never use `777`.
 
 ## 5. Run the installer
 
@@ -62,7 +86,7 @@ Payment keys and email are added afterwards in the admin. The demo pandit passwo
 
 The installer then locks itself. You may also delete the `install` folder. To force https on every page, open `.htaccess` and remove the `#` from the two marked lines.
 
-**Keep a private copy of `config/config.php`.** It holds the key that decrypts your saved payment and email secrets. If you lose it, you must type those secrets again.
+**Keep a private copy of `public_html-data/config/config.php`.** It holds the key that decrypts your saved payment and email secrets. If you lose it, you must type those secrets again.
 
 ## 6. Open the Admin Dashboard
 
@@ -140,11 +164,11 @@ If your host only allows web addresses, use the link with the token on the Email
 | What you see | What to do |
 |---|---|
 | Home page opens but other pages show 404 | `.htaccess` is missing, or mod_rewrite is off. Upload `.htaccess` again |
-| 500 error or blank page | Check the PHP version. Then read `storage/logs/php-error.log` in File Manager |
+| 500 error or blank page | Check the PHP version. Then read `public_html-data/storage/logs/php-error.log` in File Manager |
 | White page, or an old look after an update | The folder `assets/app` is missing or incomplete. Upload the whole folder again, then reload with Ctrl+F5 |
 | "Could not connect" in the installer | Use the full database and user names with prefix, and check the user has All Privileges |
-| Images do not upload | Set `uploads` and `storage` to 755, and raise the PHP upload limit |
+| Images do not upload | Set `public_html-data` and the folders in it to 755, and raise the PHP upload limit |
 | Paid, but the order still says Pending | Open the payment in admin and press the button to check it with the gateway. Then check the webhook URL |
 | Emails do not arrive | Send a test from Email and alerts. The error is shown there |
 
-**Backups:** once a week, download the database (phpMyAdmin → Export) and the folders `uploads`, `storage` and `config`.
+**Backups:** once a week, download the database (phpMyAdmin → Export) and the folder `public_html-data`.

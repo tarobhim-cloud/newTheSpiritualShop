@@ -46,7 +46,7 @@ class Upload
         $mime = self::check($f, 8, self::IMG);
         $info = @getimagesize($f['tmp_name']);
         if (!$info || $info[0] * $info[1] > 40000000) { throw new UserError('That image could not be read. Please try a JPG, PNG or WebP under 40 megapixels.'); }
-        $dir = ROOT . '/uploads/' . $folder;
+        $dir = DATA . '/uploads/' . $folder;
         if (!is_dir($dir)) { mkdir($dir, 0755, true); }
         $base = date('ym') . '-' . bin2hex(random_bytes(8));
         if (function_exists('imagewebp') && $mime !== 'image/gif') {
@@ -76,7 +76,7 @@ class Upload
     {
         $types = $digital ? self::DIGITAL : self::DOC;
         $mime = self::check($f, $maxMb, $types);
-        $dir = ROOT . '/storage/' . $folder;
+        $dir = DATA . '/storage/' . $folder;
         if (!is_dir($dir)) { mkdir($dir, 0755, true); }
         $name = bin2hex(random_bytes(16)) . '.' . $types[$mime];
         if (!move_uploaded_file($f['tmp_name'], "$dir/$name")) { throw new UserError('The file could not be saved. Check that the storage folder is writable.'); }
@@ -86,14 +86,27 @@ class Upload
     /** Removes an uploaded public image. Bundled artwork in assets/ is left alone. */
     public static function delete(string $path): void
     {
-        if (preg_match('~^uploads/[\w/-]+\.\w+$~', $path) && is_file(ROOT . '/' . $path)) { @unlink(ROOT . '/' . $path); }
+        if (preg_match('~^uploads/[\w/-]+\.\w+$~', $path) && is_file(DATA . '/' . $path)) { @unlink(DATA . '/' . $path); }
+    }
+
+    /** Shows a public image kept outside the website folder. Returns if there is no such file. */
+    public static function show(string $relative): void
+    {
+        $file = DATA . '/uploads/' . $relative;
+        if (!is_file($file)) { return; }
+        header('Content-Type: image/' . str_replace('jpg', 'jpeg', pathinfo($file, PATHINFO_EXTENSION)));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: public, max-age=31536000, immutable'); // every upload gets a new name
+        header('Content-Length: ' . filesize($file));
+        readfile($file);
+        exit;
     }
 
     /** Streams a private file, with range support left to the browser's plain download. */
     public static function send(string $relative, string $name, bool $inline = false): void
     {
-        $root = realpath(ROOT . '/storage');
-        $file = realpath(ROOT . '/storage/' . $relative);
+        $root = realpath(DATA . '/storage');
+        $file = realpath(DATA . '/storage/' . $relative);
         if (!$file || !str_starts_with($file, $root . DIRECTORY_SEPARATOR) || !is_file($file)) { throw new HttpError('This file is not available right now. Please contact us.', 404); }
         session_write_close();
         while (ob_get_level()) { ob_end_clean(); }

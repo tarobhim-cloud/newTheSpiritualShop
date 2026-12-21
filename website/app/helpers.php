@@ -110,7 +110,7 @@ function audit(string $action, string $entity = '', $id = '', string $detail = '
 }
 function log_line(string $file, string $msg): void
 {
-    @file_put_contents(ROOT . "/storage/logs/$file-" . date('Y-m') . '.log', '[' . now() . '] ' . str_replace(["\r", "\n"], ' ', $msg) . "\n", FILE_APPEND | LOCK_EX);
+    @file_put_contents(DATA . "/storage/logs/$file-" . date('Y-m') . '.log', '[' . now() . '] ' . str_replace(["\r", "\n"], ' ', $msg) . "\n", FILE_APPEND | LOCK_EX);
 }
 
 /** Keeps basic formatting from the admin editor and drops scripts, handlers and unsafe links. */

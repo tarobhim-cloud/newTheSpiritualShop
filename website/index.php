@@ -8,9 +8,11 @@ if (PHP_SAPI === 'cli-server') { // local development only
 }
 define('ROOT', __DIR__);
 
-if (!is_file(ROOT . '/config/config.php')) {
+require ROOT . '/app/paths.php';
+if (!INSTALLED) {
     header('Location: ' . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/') . '/install/index.php');
     exit;
 }
 require ROOT . '/app/bootstrap.php';
+if (DATA !== ROOT && preg_match('~/uploads/((?:[\w-]+/)+[\w-]+\.(?:webp|jpg|png|gif))$~', (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), $m)) { App\Core\Upload::show($m[1]); }
 App\Core\App::run();

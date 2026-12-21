@@ -111,7 +111,7 @@ class Customer
         if (!$d) { throw new HttpError('This download is not in your account.', 404); }
         if ($d['status'] !== 'active') { throw new UserError('This download is no longer active. Please contact us.'); }
         if ($d['expires_at'] && $d['expires_at'] < now()) { throw new UserError('This download has expired. Please contact us.'); }
-        if (!$d['digital_file'] || !is_file(ROOT . '/storage/' . $d['digital_file'])) { throw new UserError('This file is being updated. Please try again later or contact us.'); }
+        if (!$d['digital_file'] || !is_file(DATA . '/storage/' . $d['digital_file'])) { throw new UserError('This file is being updated. Please try again later or contact us.'); }
         if (!DB::run('UPDATE digital_downloads SET downloads = downloads + 1, last_download_at = ? WHERE id = ? AND (max_downloads = 0 OR downloads < max_downloads)', [now(), $d['id']])->rowCount()) { throw new UserError('You have used all downloads for this file. Please contact us if you need it again.'); }
         Upload::send($d['digital_file'], $d['digital_name'] ?: slugify($d['name']) . '.' . pathinfo($d['digital_file'], PATHINFO_EXTENSION));
     }

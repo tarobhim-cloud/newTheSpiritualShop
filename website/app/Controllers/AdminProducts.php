@@ -89,7 +89,7 @@ class AdminProducts
             $this->saveVariants($id);
         });
         foreach ($gone as $g) { if (!DB::val('SELECT 1 FROM product_images WHERE path = ?', [$g])) { Upload::delete($g); } }
-        if (!empty($d['digital_file']) && !empty($old['digital_file']) && !DB::val('SELECT 1 FROM products WHERE digital_file = ?', [$old['digital_file']])) { @unlink(ROOT . '/storage/' . $old['digital_file']); }
+        if (!empty($d['digital_file']) && !empty($old['digital_file']) && !DB::val('SELECT 1 FROM products WHERE digital_file = ?', [$old['digital_file']])) { @unlink(DATA . '/storage/' . $old['digital_file']); }
         audit($old ? 'update' : 'create', 'product', $id, $d['name']);
         flash('success', 'Product saved.');
         redirect(post('again') ? 'admin/products/new' : 'admin/products/edit/' . $id);
@@ -137,7 +137,7 @@ class AdminProducts
             $files = DB::col("SELECT digital_file FROM products WHERE id IN ($in) AND digital_file <> ''");
             DB::run("DELETE FROM products WHERE id IN ($in)");
             foreach ($imgs as $g) { if (!DB::val('SELECT 1 FROM product_images WHERE path = ?', [$g])) { Upload::delete($g); } }
-            foreach ($files as $f) { if (!DB::val('SELECT 1 FROM products WHERE digital_file = ?', [$f])) { @unlink(ROOT . '/storage/' . $f); } }
+            foreach ($files as $f) { if (!DB::val('SELECT 1 FROM products WHERE digital_file = ?', [$f])) { @unlink(DATA . '/storage/' . $f); } }
             $m = count($ids) . ' deleted.';
         } else { throw new UserError('Please choose an action.'); }
         audit($a, 'product', $in);
@@ -218,7 +218,7 @@ class AdminProducts
         if ($old) { DB::update('products', $d, 'id = ?', [$old['id']]); $id = (int)$old['id']; }
         else { $id = DB::insert('products', $d + ['sku' => strtoupper($r['sku'] ?? '') ?: 'TSS-' . strtoupper(bin2hex(random_bytes(3))), 'slug' => unique_slug('products', $r['name'])]); }
         if (($r['stock'] ?? '') !== '') { $diff = (int)$num('stock') - (int)($old['stock'] ?? 0); if ($diff) { Orders::moveStock($id, null, $diff, 'csv import', '', true); } }
-        if (!$old && preg_match('~^(uploads|assets)/[\w/.-]+$~', $r['image'] ?? '') && !str_contains($r['image'], '..') && is_file(ROOT . '/' . $r['image'])) { DB::insert('product_images', ['product_id' => $id, 'path' => $r['image'], 'alt' => $d['name']]); }
+        if (!$old && preg_match('~^(uploads|assets)/[\w/.-]+$~', $r['image'] ?? '') && !str_contains($r['image'], '..') && is_file((str_starts_with($r['image'], 'uploads/') ? DATA : ROOT) . '/' . $r['image'])) { DB::insert('product_images', ['product_id' => $id, 'path' => $r['image'], 'alt' => $d['name']]); }
         return (bool)$old;
     }
 

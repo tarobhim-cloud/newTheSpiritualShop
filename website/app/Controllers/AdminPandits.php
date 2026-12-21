@@ -97,7 +97,7 @@ class AdminPandits
             if (DB::val('SELECT 1 FROM pandit_bookings WHERE pandit_id = ?', [$p['id']])) { throw new UserError('This pandit has bookings, which must be kept for your accounts. Suspend the profile instead.'); }
             $docs = DB::col('SELECT path FROM pandit_documents WHERE pandit_id = ?', [$p['id']]);
             DB::run('DELETE FROM users WHERE id = ?', [$p['user_id']]);
-            foreach ($docs as $f) { @unlink(ROOT . '/storage/' . $f); }
+            foreach ($docs as $f) { @unlink(DATA . '/storage/' . $f); }
             Upload::delete($p['photo']);
             audit('delete', 'pandit', $p['id'], $p['name']);
             flash('success', 'Pandit deleted.');

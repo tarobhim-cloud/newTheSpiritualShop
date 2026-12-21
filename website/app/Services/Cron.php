@@ -9,7 +9,7 @@ class Cron
     /** Runs at most once every 10 minutes from page visits. */
     public static function maybe(): void
     {
-        $f = ROOT . '/storage/cache/cron.txt';
+        $f = DATA . '/storage/cache/cron.txt';
         if (is_file($f) && time() - filemtime($f) < 600) { return; }
         touch($f);
         self::run();

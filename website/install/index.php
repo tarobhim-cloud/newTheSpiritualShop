@@ -16,7 +16,13 @@ function page(int $step, string $title, string $body): void
     exit;
 }
 
-if (is_file(ROOT . '/config/config.php') || is_file(ROOT . '/storage/installed.lock')) {
+require ROOT . '/app/paths.php';
+if (!INSTALLED) { // keep private data beside the website folder when the server allows it
+    $out = data_dir_beside();
+    if (!@is_dir($out)) { @mkdir($out, 0755); }
+    define('DATA', @is_dir($out) && @is_writable($out) ? $out : ROOT);
+}
+if (INSTALLED || is_file(DATA . '/storage/installed.lock') || is_file(ROOT . '/storage/installed.lock')) {
     if (empty($_GET['done'])) { http_response_code(403); page(0, 'Already installed', '<p>This website is installed and the installer is locked.</p><p class="mb-0"><a class="btn btn-primary" href="' . $base . '/">Open the website</a></p>'); }
 }
 
@@ -42,8 +48,14 @@ $in = fn(string $k, string $l, string $d = '', string $type = 'text', string $he
 $checks = [['PHP 8.2 or newer', PHP_VERSION_ID >= 80200, 'Yours is ' . PHP_VERSION . '. Change it in hPanel (Advanced, PHP Configuration) or cPanel (Select PHP Version).']];
 foreach (['pdo_mysql' => 'MySQL', 'mbstring' => 'Hindi text', 'openssl' => 'encryption', 'curl' => 'payment gateway', 'fileinfo' => 'safe uploads', 'gd' => 'images'] as $x => $w) { $checks[] = ["PHP extension $x ($w)", extension_loaded($x), 'Switch it on in the PHP extensions list of your hosting panel.']; }
 foreach (['config', 'storage', 'storage/digital', 'storage/documents', 'storage/logs', 'storage/cache', 'uploads'] as $x) {
-    if (!is_dir(ROOT . "/$x")) { @mkdir(ROOT . "/$x", 0755, true); }
-    $checks[] = ["Folder $x can be written", is_writable(ROOT . "/$x"), 'Set the folder permission to 755 in File Manager.'];
+    if (!is_dir(DATA . "/$x")) { @mkdir(DATA . "/$x", 0755, true); }
+    $checks[] = ["Folder $x can be written", is_writable(DATA . "/$x"), 'Set the folder permission to 755 in File Manager.'];
+}
+if (DATA !== ROOT) {
+    foreach (['storage/.htaccess' => '.htaccess', 'storage/digital/nitya-puja-checklist.pdf' => 'storage/digital/nitya-puja-checklist.pdf'] as $from => $to) {
+        if (!is_file(DATA . "/$to")) { @copy(ROOT . "/$from", DATA . "/$to"); }
+    }
+    $checks[] = ['Private folder is protected', is_file(DATA . '/.htaccess'), 'Set the folder permission of ' . basename(DATA) . ' to 755 in File Manager.'];
 }
 $pass = !array_filter($checks, fn($c) => !$c[1]);
 
@@ -112,7 +124,7 @@ function install(array $f, array &$S): void
             App\Core\DB::insert('admin_users', ['user_id' => $id]);
             return seed_content($f, $f['samples'] === '1');
         });
-        $file = ROOT . '/config/config.php';
+        $file = DATA . '/config/config.php';
         if (file_put_contents($file, "<?php\n// Written by the installer. Keep app_key safe: saved payment keys cannot be read without it.\nreturn " . var_export($config, true) . ";\n", LOCK_EX) === false) { throw new RuntimeException('Could not write config/config.php. Set the config folder permission to 755.'); }
         @chmod($file, 0640);
     } catch (Throwable $e) {
@@ -121,7 +133,7 @@ function install(array $f, array &$S): void
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
         throw $e;
     }
-    file_put_contents(ROOT . '/storage/installed.lock', date('c'));
+    file_put_contents(DATA . '/storage/installed.lock', date('c'));
     $S = ['token' => $S['token'], 'max' => 6, 'result' => ['site' => $f['site_name'], 'url' => $config['app_url'], 'admin' => $f['admin_email'], 'pw' => $pw]];
 }
 
@@ -132,7 +144,7 @@ switch ($step) {
     case 2:
         $r = '<table class="spec mb-3">';
         foreach ($checks as [$l, $ok, $fix]) { $r .= "<tr><th style=\"width:60%\">$l</th><td>" . ($ok ? '<span class="tag tag-ok">OK</span>' : '<span class="tag tag-bad">Needed</span> <span class="small">' . $h($fix) . '</span>') . '</td></tr>'; }
-        page(2, 'Server requirements', $pass ? $form($r . '</table>', 'Continue') : $r . '</table><a class="btn btn-primary" href="?step=2">Check again</a>');
+        page(2, 'Server requirements', $pass ? $form($r . '</table><p>' . (DATA !== ROOT ? 'Your settings, uploads and private files will be kept in <strong>' . $h(DATA) . '</strong>, outside the website folder. Updates from GitHub do not touch it.' : '<strong>Do not connect this website to GitHub updates.</strong> The server does not allow a folder outside the website folder, so an update from GitHub would delete your settings and uploads.') . '</p>', 'Continue') : $r . '</table><a class="btn btn-primary" href="?step=2">Check again</a>');
     case 3: page(3, 'Database configuration', $form('<p>Create the database in hPanel (Databases, MySQL) or cPanel (MySQL Databases), then copy the details here.</p>' . $in('db_host', 'Host', 'localhost') . $in('db_port', 'Port', '3306') . $in('db_name', 'Database name', '', 'text', 'Usually starts with your hosting user name, such as u123456_shop.') . $in('db_user', 'Database user') . $in('db_pass', 'Password', '', 'password', '', false), 'Connect and continue'));
     case 4:
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';

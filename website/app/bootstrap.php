@@ -1,11 +1,11 @@
 <?php
 /** Shared start-up for web requests and cron. */
-$GLOBALS['config'] ??= require ROOT . '/config/config.php'; // the installer sets it before the file exists
+$GLOBALS['config'] ??= require DATA . '/config/config.php'; // the installer sets it before the file exists
 
 error_reporting(E_ALL);
 ini_set('display_errors', !empty($GLOBALS['config']['debug']) ? '1' : '0');
 ini_set('log_errors', '1');
-ini_set('error_log', ROOT . '/storage/logs/php-error.log');
+ini_set('error_log', DATA . '/storage/logs/php-error.log');
 date_default_timezone_set('Asia/Kolkata');
 mb_internal_encoding('UTF-8');
 

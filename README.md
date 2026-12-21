@@ -50,7 +50,7 @@ A new field for a public, customer or pandit page must also be added to `FIELDS`
 
 ## Security
 
-- Payment and email secrets are encrypted in the database and shown masked. The key is in `config/config.php`, so keep a private backup of that file.
+- Payment and email secrets are encrypted in the database and shown masked. The key is in `config/config.php` of the data folder (see below), so keep a private backup of that file.
 - `app`, `config`, `database` and `storage` are blocked from the web by `.htaccess`.
 - Passwords are hashed. Logins are rate limited. Every form has a CSRF check. Admin changes go to the Audit log.
 
@@ -62,9 +62,11 @@ Inside `website`:
 |---|---|
 | `app` | Controllers, services, routes, page data for React (`Core/Page.php`) |
 | `assets` | CSS, fonts, pictures. `assets/app` is the built React app |
-| `config` | Created by the installer |
+| `config` | Settings file, written by the installer |
 | `database/schema.sql` | Table structure, for reference or manual import |
 | `install` | The installer |
 | `storage` | Private files: digital products, documents, logs |
 | `uploads` | Public pictures added in the admin |
 | `cron.php` | Optional job every 10 minutes |
+
+On a server, the installer keeps `config`, `storage` and `uploads` in a folder beside the website folder (`public_html-data`), so an update from GitHub never deletes them. `app/paths.php` decides this. An update does not change the database: a change to `database/schema.sql` must also be run on the live database.
