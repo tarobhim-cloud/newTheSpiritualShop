@@ -1,1 +1,0 @@
-<ol class="track"><?php foreach ($history as $h): ?><li><strong><?= e(label($h['status'])) ?></strong> <span class="small muted"><?= dt($h['created_at'], 'd M Y, g:i A') ?><?= !empty($h['name']) ? ', ' . e($h['name']) : '' ?></span><?php if ($h['note']): ?><br><span class="small"><?= e($h['note']) ?></span><?php endif ?></li><?php endforeach ?></ol>

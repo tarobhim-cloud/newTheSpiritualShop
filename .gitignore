@@ -11,3 +11,6 @@ website/storage/documents/*
 !website/storage/documents/index.html
 *.log
 .env
+
+# Installed again with: npm install
+frontend/node_modules/

@@ -1,1 +1,0 @@
-<?php if ($refunds): ?><div class="card-x"><h2>Refunds</h2><?php foreach ($refunds as $r): ?><p class="mb-2"><strong><?= money($r['amount']) ?></strong> <?= badge($r['status']) ?><br><span class="small muted"><?= e($r['refund_no']) ?>, <?= dt($r['created_at']) ?><?= $r['admin_note'] ? '. ' . e($r['admin_note']) : '' ?></span></p><?php endforeach ?></div><?php endif ?>

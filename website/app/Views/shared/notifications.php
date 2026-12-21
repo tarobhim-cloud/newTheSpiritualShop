@@ -1,3 +1,0 @@
-<div class="ttl"><h1>Notifications</h1></div>
-<div class="card-x"><?php foreach ($list['rows'] as $n): ?><div class="border-bottom py-2"><?= $n['read_at'] ? '' : '<span class="tag tag-warn">New</span> ' ?><?php if ($n['link']): ?><a href="<?= url($n['link']) ?>"><strong><?= e($n['title']) ?></strong></a><?php else: ?><strong><?= e($n['title']) ?></strong><?php endif ?><div><?= nl2br(e($n['body'])) ?></div><span class="small muted"><?= dt($n['created_at'], 'd M Y, g:i A') ?></span></div><?php endforeach ?><?php if (!$list['rows']): ?><p class="muted">Nothing yet. Updates about your account appear here.</p><?php endif ?></div>
-<?= pager($list) ?>

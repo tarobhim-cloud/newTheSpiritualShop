@@ -43,19 +43,7 @@ class Catalog
         return $out;
     }
 
-    /** <option> list with nesting shown by indent. */
-    public static function options(string $table, $selected = 0, int $exclude = 0): string
-    {
-        $walk = function (?int $parent, int $depth) use (&$walk, $table, $selected, $exclude) {
-            $o = '';
-            foreach (self::children($parent, $table, false) as $c) {
-                if ($exclude && (int)$c['id'] === $exclude) { continue; }
-                $o .= '<option value="' . $c['id'] . '"' . ((int)$c['id'] === (int)$selected ? ' selected' : '') . '>' . str_repeat('&nbsp;&nbsp;&nbsp;', $depth) . ($depth ? '&#8627; ' : '') . e($c['name']) . ($c['status'] ? '' : ' (hidden)') . '</option>' . $walk((int)$c['id'], $depth + 1);
-            }
-            return $o;
-        };
-        return $walk(null, 0);
-    }
+
 
     public static function visibleIds(): array
     {
@@ -68,8 +56,4 @@ class Catalog
         $ids = implode(',', array_map('intval', self::visibleIds())) ?: '0';
         return DB::all('SELECT ' . self::CARD . " FROM products p WHERE p.status = 1 AND p.category_id IN ($ids) AND ($where) ORDER BY $order LIMIT $limit", $p);
     }
-
-    /** Lowest price and stock for a card row, allowing for variants. */
-    public static function priceOf(array $p): float { return (float)($p['variant_count'] > 0 ? $p['variant_min'] : $p['selling_price']); }
-    public static function inStock(array $p): bool { return $p['type'] !== 'physical' || (int)($p['variant_count'] > 0 ? $p['variant_stock'] : $p['stock']) > 0; }
 }

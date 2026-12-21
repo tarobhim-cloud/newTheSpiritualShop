@@ -1,4 +1,0 @@
-<div class="container page"><h1>Build your own pooja kit</h1><p class="muted">Jo chahiye bas wahi chunein. Set the quantity of each item and add everything to your cart together.</p>
-<?php if ($items): ?><form method="post" action="<?= url('cart/add-many') ?>"><?= csrf() ?><div class="box"><?php foreach ($items as $p): ?><div class="kit-row"><img src="<?= img($p['image']) ?>" alt="" loading="lazy"><div class="flex-grow-1"><a href="<?= url('product/' . $p['slug']) ?>"><strong><?= e($p['name']) ?></strong></a><div class="price"><?= money($p['selling_price']) ?></div></div><input class="form-control" type="number" name="items[<?= $p['id'] ?>]" value="0" min="0" max="<?= min(99, $p['stock']) ?>" aria-label="Quantity of <?= e($p['name']) ?>"></div><?php endforeach ?></div>
-<button class="btn btn-cta btn-lg mt-3">Add my kit to cart</button></form>
-<?php else: ?><div class="empty">Items for your kit will be listed here soon.</div><?php endif ?></div>

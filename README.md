@@ -1,10 +1,11 @@
 # The Spiritual Shop
 
-Online shop, digital downloads and Pandit booking in one website. PHP 8.2+, MySQL/MariaDB, no Node, no Composer.
+Online shop, digital downloads and Pandit booking in one website. The pages are a React app built with Vite. PHP 8.2+ and MySQL/MariaDB handle logins, payments, bookings and data. The server needs no Node and no Composer.
 
 - **To go live:** follow [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md)
 - **To upload:** `the-spiritual-shop-website.zip`
-- **Source code:** the `website` folder (same files as the zip)
+- **Website files:** the `website` folder (same files as the zip)
+- **Page source code (React):** the `frontend` folder. It is not uploaded to the server
 
 ## Who logs in where
 
@@ -32,6 +33,21 @@ Online shop, digital downloads and Pandit booking in one website. PHP 8.2+, MySQ
 
 **Homepage and policies.** Under Website: banners, sections, pages and FAQ.
 
+## Changing the pages (for a developer)
+
+This needs [Node.js](https://nodejs.org) 22 or newer on your own computer, not on the server.
+
+1. In the `frontend` folder run `npm install` once.
+2. Edit the files in `frontend/src`:
+   - `pages/shop.jsx`: public website, login and registration
+   - `pages/account.jsx`: customer and pandit panels
+   - `pages/admin.jsx`: admin panel
+   - `core.jsx`: shared parts such as forms, product cards and tables
+3. Run `npm run build`. The new files go into `website/assets/app`.
+4. On the server, replace the whole `assets/app` folder.
+
+A new field for a public, customer or pandit page must also be added to `FIELDS` in `website/app/Core/Page.php`. Fields not listed there are never sent to the browser.
+
 ## Security
 
 - Payment and email secrets are encrypted in the database and shown masked. The key is in `config/config.php`, so keep a private backup of that file.
@@ -40,10 +56,12 @@ Online shop, digital downloads and Pandit booking in one website. PHP 8.2+, MySQ
 
 ## Folder map
 
+Inside `website`:
+
 | Folder | Holds |
 |---|---|
-| `app` | Controllers, services, page templates, routes |
-| `assets` | CSS, scripts, fonts, pictures |
+| `app` | Controllers, services, routes, page data for React (`Core/Page.php`) |
+| `assets` | CSS, fonts, pictures. `assets/app` is the built React app |
 | `config` | Created by the installer |
 | `database/schema.sql` | Table structure, for reference or manual import |
 | `install` | The installer |

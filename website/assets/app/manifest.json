@@ -1,0 +1,50 @@
+{
+  "_pandit-fields-BdqipD5y.js": {
+    "file": "pandit-fields-BdqipD5y.js",
+    "name": "pandit-fields",
+    "imports": [
+      "src/main.jsx"
+    ]
+  },
+  "src/main.jsx": {
+    "file": "main-C_EhR6X_.js",
+    "name": "main",
+    "src": "src/main.jsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/pages/shop.jsx",
+      "src/pages/account.jsx",
+      "src/pages/admin.jsx"
+    ]
+  },
+  "src/pages/account.jsx": {
+    "file": "account-Dej4p28H.js",
+    "name": "account",
+    "src": "src/pages/account.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_pandit-fields-BdqipD5y.js"
+    ]
+  },
+  "src/pages/admin.jsx": {
+    "file": "admin-TNscdU4G.js",
+    "name": "admin",
+    "src": "src/pages/admin.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_pandit-fields-BdqipD5y.js"
+    ]
+  },
+  "src/pages/shop.jsx": {
+    "file": "shop-BIKs5sC3.js",
+    "name": "shop",
+    "src": "src/pages/shop.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/main.jsx",
+      "_pandit-fields-BdqipD5y.js"
+    ]
+  }
+}

@@ -1,1 +1,0 @@
-<div class="container page"><div class="empty"><h1><?= $code === 404 ? 'Ye page nahi mila' : ($code === 403 ? 'You cannot open this page' : 'Please try again') ?></h1><p><?= e($message) ?></p><div class="btns justify-content-center"><a class="btn btn-primary" href="<?= url() ?>">Go to home page</a><a class="btn btn-line" href="<?= url('shop') ?>">Shop</a></div></div></div>

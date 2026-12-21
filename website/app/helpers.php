@@ -29,7 +29,6 @@ function url(string $path = ''): string
 /** Absolute address built from the configured site address, never from the Host header. */
 function abs_url(string $path = ''): string { return preg_match('~^https?:~i', $path) ? $path : rtrim($GLOBALS['config']['app_url'], '/') . '/' . ltrim($path, '/'); }
 function asset(string $path): string { $f = ROOT . '/' . $path; return url($path) . '?v=' . (is_file($f) ? substr((string)filemtime($f), -7) : 1); }
-function img(?string $path, string $fallback = 'assets/img/art/diya.svg'): string { return url($path ?: $fallback); }
 
 function redirect(string $path): void { header('Location: ' . (preg_match('~^https?://~i', $path) ? $path : url($path))); exit; }
 function back(string $fallback = ''): void
@@ -49,7 +48,6 @@ function json(array $data, int $code = 200): void
     exit;
 }
 function client_ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'; }
-function csrf(): string { return '<input type="hidden" name="_csrf" value="' . e(Csrf::token()) . '">'; }
 
 /** Trimmed POST/GET string, cut to a length. */
 function post(string $k, string $d = '', int $max = 60000): string { $v = $_POST[$k] ?? $d; return is_string($v) ? mb_substr(trim($v), 0, $max) : $d; }
@@ -140,12 +138,9 @@ function rich(?string $s): string
     return preg_match('/<(p|h2|h3|ul|ol|br|div|table)\b/i', $s) ? clean_html($s) : nl2br(e($s));
 }
 
-/** Renders a view inside a layout. The layout reads $content. */
-function view(string $name, array $data = [], ?string $layout = 'layouts/site'): void
-{
-    $content = partial($name, $data);
-    echo $layout ? partial($layout, $data + ['content' => $content]) : $content;
-}
+/** Sends a page to the React app. $layout: 'site', 'panel', or null for a page without header and menu. */
+function view(string $name, array $data = [], ?string $layout = 'site'): void { \App\Core\Page::send($name, $data, $layout ?? 'bare'); }
+/** Renders a PHP template. Only emails still use one. */
 function partial(string $__name, array $__data = []): string
 {
     extract($__data, EXTR_SKIP);
@@ -153,43 +148,9 @@ function partial(string $__name, array $__data = []): string
     try { require ROOT . '/app/Views/' . $__name . '.php'; } catch (\Throwable $e) { ob_end_clean(); throw $e; }
     return ob_get_clean();
 }
-function panel(string $name, array $data = []): void { view($name, $data, 'layouts/panel'); }
-function nonce(): string { return App::$nonce; }
+function panel(string $name, array $data = []): void { view($name, $data, 'panel'); }
 
-function icon(string $n): string { return '<i class="bi bi-' . $n . '" aria-hidden="true"></i>'; }
-function badge(string $status): string
-{
-    static $c = ['paid' => 'ok', 'delivered' => 'ok', 'completed' => 'ok', 'approved' => 'ok', 'active' => 'ok', 'accepted' => 'ok', 'confirmed' => 'ok', 'verified' => 'ok', 'sent' => 'ok', 'answered' => 'ok', 'payment_successful' => 'ok',
-        'pending' => 'warn', 'under_review' => 'warn', 'pending_payment' => 'warn', 'unpaid' => 'warn', 'created' => 'warn', 'booking_requested' => 'warn', 'refund_initiated' => 'warn', 'refund_pending' => 'warn', 'requested' => 'warn', 'initiated' => 'warn', 'rescheduled' => 'warn', 'open' => 'warn', 'new' => 'warn', 'in_payout' => 'warn', 'queued' => 'warn', 'partially_refunded' => 'warn',
-        'cancelled' => 'bad', 'failed' => 'bad', 'rejected' => 'bad', 'suspended' => 'bad', 'inactive' => 'bad', 'revoked' => 'bad', 'reversed' => 'bad'];
-    return '<span class="tag tag-' . ($c[$status] ?? 'info') . '">' . e(label($status)) . '</span>';
-}
-function stars(float $r): string
-{
-    $o = '<span class="stars" role="img" aria-label="' . number_format($r, 1) . ' out of 5">';
-    for ($i = 1; $i <= 5; $i++) { $o .= icon($r >= $i - 0.25 ? 'star-fill' : ($r >= $i - 0.75 ? 'star-half' : 'star')); }
-    return $o . '</span>';
-}
-function pager(array $p): string
-{
-    if ($p['pages'] < 2) { return ''; }
-    $q = $_GET;
-    $link = function (int $n, string $t, bool $on = true) use ($q, $p) {
-        $q['page'] = $n;
-        return '<li class="page-item' . ($n === $p['page'] ? ' active' : '') . ($on ? '' : ' disabled') . '"><a class="page-link" href="?' . e(http_build_query($q)) . '">' . $t . '</a></li>';
-    };
-    $o = '<nav aria-label="Pages"><ul class="pagination flex-wrap">' . $link(max(1, $p['page'] - 1), 'Previous', $p['page'] > 1);
-    for ($i = max(1, $p['page'] - 2); $i <= min($p['pages'], $p['page'] + 2); $i++) { $o .= $link($i, (string)$i); }
-    return $o . $link(min($p['pages'], $p['page'] + 1), 'Next', $p['page'] < $p['pages']) . '</ul></nav>';
-}
-function wa_link(string $number, string $text = ''): string { $d = preg_replace('/\D/', '', $number); return 'https://wa.me/' . (strlen($d) === 10 ? '91' . $d : $d) . ($text !== '' ? '?text=' . rawurlencode($text) : ''); }
 const STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry'];
-function state_options(string $cur = ''): string
-{
-    $o = '<option value="">Select state</option>';
-    foreach (STATES as $s) { $o .= '<option' . ($s === $cur ? ' selected' : '') . '>' . e($s) . '</option>'; }
-    return $o;
-}
 function need_state(string $k = 'state'): string { $v = post($k); if (!in_array($v, STATES, true)) { throw new UserError('Please select your state.'); } return $v; }
 function csv_out(string $file, array $head, iterable $rows): void
 {

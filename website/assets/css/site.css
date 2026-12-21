@@ -153,3 +153,8 @@ fieldset{border:0;padding:0;margin:0 0 1.6rem}legend{font-family:'Playfair Displ
 @media(max-width:575px){.dock{right:.6rem;bottom:.6rem;gap:.35rem}.dock>*{font-size:.86rem;padding:.4rem .75rem;min-height:40px}}
 
 @media(max-width:767px){table.avgrid{display:block;overflow-x:auto;max-width:100%}}
+
+/* Shown at the top while the next page loads */
+.loadbar{position:fixed;inset:0 0 auto;height:3px;background:var(--gold);z-index:1200;transform-origin:0 50%;animation:loadbar 6s cubic-bezier(.1,.7,.2,1) both}@keyframes loadbar{from{transform:scaleX(.04)}to{transform:scaleX(.95)}}
+main:focus{outline:0}
+:root{scroll-behavior:auto}

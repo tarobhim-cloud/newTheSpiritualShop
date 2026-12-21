@@ -1,3 +1,0 @@
-<div class="ttl"><h1>My reviews</h1></div>
-<?php if ($todo): ?><div class="card-x"><h2>Tell others what you think</h2><?php foreach ($todo as $p): ?><p class="mb-1"><a href="<?= url('product/' . $p['slug'] . '#reviews') ?>">Review <?= e($p['name']) ?></a></p><?php endforeach ?></div><?php endif ?>
-<?php foreach ($rows as $r): ?><div class="card-x"><?= stars((float)$r['rating']) ?> <?= badge($r['status']) ?><p class="mb-1"><strong><?= e($r['product'] ?: 'Pandit Ji: ' . $r['pandit']) ?></strong></p><p><?= nl2br(e($r['comment'])) ?></p></div><?php endforeach ?><?php if (!$rows && !$todo): ?><div class="empty"><p>You can review a product after buying it, and Pandit Ji after the pooja.</p></div><?php endif ?>

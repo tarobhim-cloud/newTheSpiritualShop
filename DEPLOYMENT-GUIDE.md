@@ -1,6 +1,6 @@
 # Putting The Spiritual Shop online
 
-This guide works for Hostinger shared hosting (hPanel) and for cPanel hosting. You do not need Node, a VPS or the command line.
+This guide works for Hostinger shared hosting (hPanel) and for cPanel hosting. You do not need Node, a VPS or the command line: the React pages are already built.
 
 **You need:** a domain on your hosting account, `the-spiritual-shop-website.zip`, and later your Cashfree keys (Razorpay is optional).
 
@@ -141,6 +141,7 @@ If your host only allows web addresses, use the link with the token on the Email
 |---|---|
 | Home page opens but other pages show 404 | `.htaccess` is missing, or mod_rewrite is off. Upload `.htaccess` again |
 | 500 error or blank page | Check the PHP version. Then read `storage/logs/php-error.log` in File Manager |
+| White page, or an old look after an update | The folder `assets/app` is missing or incomplete. Upload the whole folder again, then reload with Ctrl+F5 |
 | "Could not connect" in the installer | Use the full database and user names with prefix, and check the user has All Privileges |
 | Images do not upload | Set `uploads` and `storage` to 755, and raise the PHP upload limit |
 | Paid, but the order still says Pending | Open the payment in admin and press the button to check it with the gateway. Then check the webhook URL |
