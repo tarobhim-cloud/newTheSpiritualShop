@@ -106,16 +106,26 @@ Create a mailbox such as `orders@yourdomain.com` in your hosting panel. Then ope
 
 Save, then send a test email from the same page. If it lands in spam, add the SPF and DKIM records your host provides.
 
-## 9. Cron job (recommended)
+## 9. Supabase (copies of every form)
 
-Every 10 minutes, this releases unpaid stock and booking slots, rechecks waiting payments and retries emails.
+1. In Supabase, open the project **The Spiritual Shop**. Copy the Project URL (Project Settings → Data API) and the **publishable** key (Project Settings → API Keys, starts with `sb_publishable_`). Do not use the secret key.
+2. In your admin, open **Website settings → Supabase**. Enter both, tick "Save a copy of every form in Supabase", and press **Save and test connection**.
+3. See the entries in Supabase under Table Editor → `form_submissions`.
+
+Copied forms: contact, newsletter, customer and pandit registration, pandit booking, order, support request and review. Passwords, uploaded documents and bank details are never sent. If Supabase is unavailable, the form still works and the copy is sent later.
+
+The website still needs its MySQL database. Supabase holds a copy: editing a row there does not change the website.
+
+## 10. Cron job (recommended)
+
+Every 10 minutes, this releases unpaid stock and booking slots, rechecks waiting payments, and retries emails and Supabase copies.
 
 - **Hostinger:** Advanced → Cron Jobs. **cPanel:** Cron Jobs.
 - Command: `php /home/USER/public_html/cron.php`, with your real path.
 
 If your host only allows web addresses, use the link with the token on the Email and alerts page.
 
-## 10. Before you announce the website
+## 11. Before you announce the website
 
 - [ ] Replace sample products, prices, stock and pictures with your own
 - [ ] Remove what is left in **Website settings → Sample data** (this also removes the demo pandits)

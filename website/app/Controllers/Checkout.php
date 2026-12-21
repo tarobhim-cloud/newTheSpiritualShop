@@ -77,6 +77,7 @@ class Checkout
         if (!post('agree')) { throw new UserError('Please accept the terms and policies to continue.'); }
         if ($t['total'] > 0 && !Gateway::active()) { throw new UserError('Online payment is not available right now. Please call us to place your order.'); }
         $o = Orders::place($u, $d, $key);
+        \App\Services\Supabase::save('order', ['message' => $d['customer_note'], 'reference' => $o['order_no']] + $d, ['total' => (float)$o['total'], 'items' => DB::all('SELECT name, variant_name, sku, qty, price, total FROM order_items WHERE order_id = ?', [$o['id']])] + array_diff_key($d, array_flip(['name', 'phone', 'email', 'customer_note'])));
         if ($ship && post('save_address')) { Customer::storeAddress(Auth::id(), ['label' => 'Home'] + array_intersect_key($d, array_flip(['name', 'phone', 'address', 'city', 'state', 'pincode'])), 0); }
         unset($_SESSION['checkout_key']);
         Cart::clear();

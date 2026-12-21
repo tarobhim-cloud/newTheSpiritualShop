@@ -7,7 +7,7 @@ class Settings
 {
     private static ?array $all = null;
     /** Stored encrypted and never printed back into a form. */
-    public const SECRET = ['smtp_pass', 'whatsapp_token', 'cron_token'];
+    public const SECRET = ['smtp_pass', 'whatsapp_token', 'cron_token', 'supabase_key'];
 
     public static function get(string $k, string $d = ''): string
     {

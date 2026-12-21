@@ -667,7 +667,7 @@ CREATE TABLE notifications (
 
 CREATE TABLE message_queue (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  channel ENUM('email','whatsapp') NOT NULL,
+  channel ENUM('email','whatsapp','supabase') NOT NULL,
   recipient VARCHAR(190) NOT NULL,
   subject VARCHAR(190) NOT NULL DEFAULT '',
   body MEDIUMTEXT NOT NULL,

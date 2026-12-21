@@ -214,6 +214,7 @@ class Customer
             $d += ['pandit_id' => $b['pandit_id'], 'booking_id' => $b['id']];
         }
         DB::insert('reviews', $d);
+        \App\Services\Supabase::save('review', ['message' => $d['comment'], 'reference' => $b['booking_no'] ?? ''] + Auth::user(), ['rating' => $r, 'title' => $d['title'], 'about' => $pid ? DB::val('SELECT name FROM products WHERE id = ?', [$pid]) : DB::val('SELECT u.name FROM pandits p JOIN users u ON u.id = p.user_id WHERE p.id = ?', [$d['pandit_id']])]);
         Notify::admins('New review to approve', "$r stars from " . Auth::user()['name'], 'admin/reviews');
         flash('success', 'Dhanyavaad! Your review will appear after a quick check.');
         back('account/reviews');
@@ -234,6 +235,7 @@ class Customer
     {
         \App\Core\RateLimit::guard('ticket', 6, 3600);
         DB::insert('support_tickets', ['user_id' => Auth::id(), 'subject' => need('subject', 'Subject'), 'message' => need('message', 'Message', 4000)]);
+        \App\Services\Supabase::save('support', ['message' => post('message')] + Auth::user(), ['subject' => post('subject')]);
         Notify::admins('New support request', post('subject'), 'admin/tickets');
         flash('success', 'We have your request and will reply here and by email.');
         redirect('account/support');

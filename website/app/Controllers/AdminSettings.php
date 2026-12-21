@@ -28,6 +28,9 @@ class AdminSettings
                 'smtp_encryption' => ['Encryption', 'select', ['ssl' => 'SSL', 'tls' => 'TLS (STARTTLS)', 'none' => 'None']], 'smtp_user' => ['Username (full email address)', 'text'], 'smtp_pass' => ['Password', 'secret'], 'mail_from' => ['Send from', 'email', 'Usually the same as the username.'],
                 'whatsapp_enabled' => ['Also send WhatsApp messages', 'bool'], 'whatsapp_phone_id' => ['WhatsApp phone number ID', 'text', 'From Meta for Developers, WhatsApp Cloud API.'], 'whatsapp_token' => ['WhatsApp access token', 'secret'], 'whatsapp_template' => ['Template name', 'text', 'An approved template whose body has one variable, {{1}}.'], 'whatsapp_lang' => ['Template language code', 'text', 'For example en or en_US.'], 'whatsapp_api_version' => ['Graph API version', 'text'],
             ]],
+            'supabase' => ['Supabase', [
+                'supabase_enabled' => ['Save a copy of every form in Supabase', 'bool'], 'supabase_url' => ['Project URL', 'url', 'Supabase, Project Settings, Data API. Looks like https://abcd.supabase.co'], 'supabase_key' => ['Publishable key', 'secret', 'Supabase, Project Settings, API Keys. Starts with sb_publishable_. Do not use the secret key.'],
+            ]],
             'seo' => ['SEO', [
                 'seo_title' => ['Homepage title', 'text'], 'seo_description' => ['Homepage description', 'textarea'], 'seo_index' => ['Let search engines list this website', 'bool'], 'og_image' => ['Sharing image', 'image', 'Shown when a link is shared. 1200 × 630 px works best.'], 'google_verify' => ['Google Search Console code', 'text', 'Only the content value of the meta tag.'],
             ]],
@@ -38,7 +41,7 @@ class AdminSettings
     {
         $tabs = self::tabs();
         $t = isset($tabs[get('tab')]) || get('tab') === 'samples' ? get('tab') : 'general';
-        Admin::page('settings', 'Website settings', ['tabs' => $tabs, 't' => $t, 'samples' => ['products' => DB::val('SELECT COUNT(*) FROM products WHERE is_sample = 1'), 'pandits' => DB::val('SELECT COUNT(*) FROM pandits WHERE is_demo = 1')], 'queue' => DB::pairs('SELECT status, COUNT(*) FROM message_queue GROUP BY status')]);
+        Admin::page('settings', 'Website settings', ['tabs' => $tabs, 't' => $t, 'samples' => ['products' => DB::val('SELECT COUNT(*) FROM products WHERE is_sample = 1'), 'pandits' => DB::val('SELECT COUNT(*) FROM pandits WHERE is_demo = 1')], 'queue' => DB::pairs('SELECT status, COUNT(*) FROM message_queue GROUP BY status'), 'waiting' => \App\Services\Supabase::waiting()]);
     }
 
     public function save(): void
@@ -72,6 +75,10 @@ class AdminSettings
                 Mailer::send(setting('admin_email'), 'Test email from ' . setting('site_name'), partial('email/message', ['subject' => 'Email is working', 'text' => 'This is a test email from your website. Order confirmations and password resets will now be sent.', 'url' => '', 'button' => '']));
                 flash('success', 'Test email sent to ' . setting('admin_email') . '.');
             } catch (\Throwable $e) { flash('error', 'Test email failed. ' . $e->getMessage()); }
+        }
+        if ($tab === 'supabase' && post('test')) {
+            try { \App\Services\Supabase::test(); flash('success', 'Connected. A row marked connection_test is now in your form_submissions table.'); }
+            catch (\Throwable $e) { flash('error', 'Test failed. ' . $e->getMessage()); }
         }
         redirect('admin/settings?tab=' . $tab);
     }

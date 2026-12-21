@@ -68,6 +68,7 @@ class Account
         $u = DB::row('SELECT * FROM users WHERE id = ?', [$id]);
         Auth::login($u);
         Notify::user($id, 'Welcome to ' . setting('site_name'), 'Your account is ready. You can shop, book Pandit Ji and find your downloads in one place.', 'account');
+        \App\Services\Supabase::save('customer_registration', $u);
         Notify::admins('New customer', $u['name'] . ' has registered.', 'admin/customers/' . $id);
         $to = $_SESSION['intended'] ?? (!empty($_SESSION['cart']) ? 'cart' : 'account');
         unset($_SESSION['intended'], $_SESSION['old']);
@@ -98,6 +99,8 @@ class Account
             Notify::user($uid, 'Application received', 'Pranam! We have received your registration. Our team will check your profile and documents, and you will hear from us by email.', 'pandit');
             Notify::admins('New pandit application', post('name') . ' from ' . post('city') . ' has applied.', 'admin/pandits/edit/' . $pid);
         });
+        $services = DB::pairs('SELECT s.name, ps.price FROM pandit_services ps JOIN pooja_services s ON s.id = ps.service_id JOIN pandits p ON p.id = ps.pandit_id JOIN users u ON u.id = p.user_id WHERE u.email = ?', [need_email()]);
+        \App\Services\Supabase::save('pandit_registration', ['name' => post('name'), 'email' => need_email(), 'phone' => clean_phone(post('phone')), 'message' => post('bio')], array_diff_key(Pandit::profileInput(), ['bio' => 1]) + ['services' => $services]);
         unset($_SESSION['old']);
         flash('success', 'Your application has been sent. You can log in to see its status.');
         redirect('pandit/login');

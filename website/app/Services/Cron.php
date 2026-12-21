@@ -23,6 +23,7 @@ class Cron
         ] as $job) {
             try { $job(); } catch (\Throwable $e) { log_line('app', 'Cron ' . $job[1] . ': ' . $e->getMessage()); }
         }
+        Supabase::flush(50);
         Notify::flush(20);
     }
 

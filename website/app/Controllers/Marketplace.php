@@ -137,6 +137,7 @@ class Marketplace
         ];
         if (!post('agree')) { throw new UserError('Please accept the terms and the cancellation policy.'); }
         $b = Bookings::create(Auth::user(), $p, $s, (float)$s['price'], post('date'), post('time'), $d, $key);
+        \App\Services\Supabase::save('pandit_booking', ['message' => $d['instructions'], 'reference' => $b['booking_no']] + $d, ['service' => $s['name'], 'pandit' => $p['name'] ?? '', 'date' => post('date'), 'time' => post('time'), 'amount' => (float)$s['price']] + array_diff_key($d, array_flip(['name', 'phone', 'email', 'instructions'])));
         redirect('pay/booking/' . $b['booking_no']);
     }
 }

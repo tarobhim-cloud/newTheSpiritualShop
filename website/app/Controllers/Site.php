@@ -135,6 +135,7 @@ class Site
         RateLimit::guard('contact', 5, 3600);
         $d = ['name' => need('name', 'Name', 120), 'email' => need_email(), 'phone' => post('phone') !== '' ? clean_phone(post('phone')) : '', 'subject' => post('subject', '', 190), 'message' => need('message', 'Message', 4000)];
         DB::insert('contact_messages', $d);
+        \App\Services\Supabase::save('contact', $d, ['subject' => $d['subject']]);
         Notify::admins('New enquiry from ' . $d['name'], mb_substr($d['message'], 0, 400), 'admin/messages');
         flash('success', 'Dhanyavaad! Your message has reached us. We will reply soon.');
         redirect('contact');
@@ -157,7 +158,8 @@ class Site
     public function newsletter(): void
     {
         RateLimit::guard('newsletter', 5, 3600);
-        DB::run('INSERT IGNORE INTO newsletter_subscribers (email) VALUES (?)', [need_email()]);
+        $email = need_email();
+        if (DB::run('INSERT IGNORE INTO newsletter_subscribers (email) VALUES (?)', [$email])->rowCount()) { \App\Services\Supabase::save('newsletter', ['email' => $email]); }
         flash('success', 'You are on the list. We will write before each festival.');
         back();
     }

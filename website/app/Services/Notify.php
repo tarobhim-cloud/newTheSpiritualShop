@@ -38,7 +38,7 @@ class Notify
     {
         if (setting('smtp_host') === '' && setting('mail_method', 'smtp') === 'smtp') { $emailOn = false; } else { $emailOn = true; }
         $n = 0;
-        foreach (DB::all("SELECT * FROM message_queue WHERE status = 'queued' AND attempts < 4" . ($emailOn ? '' : " AND channel <> 'email'") . ' ORDER BY id LIMIT ' . $max) as $m) {
+        foreach (DB::all("SELECT * FROM message_queue WHERE status = 'queued' AND channel <> 'supabase' AND attempts < 4" . ($emailOn ? '' : " AND channel <> 'email'") . ' ORDER BY id LIMIT ' . $max) as $m) {
             if (!DB::update('message_queue', ['status' => 'sending', 'attempts' => $m['attempts'] + 1], "id = ? AND status = 'queued'", [$m['id']])) { continue; }
             try {
                 $m['channel'] === 'email' ? Mailer::send($m['recipient'], $m['subject'], $m['body']) : self::whatsapp($m['recipient'], $m['subject'] . ': ' . $m['body']);

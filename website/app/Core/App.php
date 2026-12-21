@@ -83,7 +83,7 @@ class App
         session_write_close();
         if (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }
         elseif (function_exists('litespeed_finish_request')) { litespeed_finish_request(); }
-        elseif (!Notify::$queued) { return; }
-        try { Notify::flush(5); Cron::maybe(); } catch (\Throwable $e) { log_line('app', 'After response: ' . $e->getMessage()); }
+        elseif (!Notify::$queued && !\App\Services\Supabase::$queued) { return; }
+        try { \App\Services\Supabase::flush(5); Notify::flush(5); Cron::maybe(); } catch (\Throwable $e) { log_line('app', 'After response: ' . $e->getMessage()); }
     }
 }
